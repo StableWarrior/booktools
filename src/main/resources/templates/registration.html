@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th=http://www.thymeleaf.org>
+<head>
+    <meta charset="UTF-8">
+    <title>регистрация</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+</head>
+
+<body>
+<!-- create navigation bar ( header) -->
+<nav class="navbar navbar-inverse navbar-fixed-top">
+    <div class="container">
+        <div class="navbar-header">
+ 
+            <a class="navbar-brand" href="/login">авторизация</a>
+                
+        </div>
+    </div>
+</nav>
+
+<br><br><br><br><br><br><br>
+<!-- Create HTML registration form -->
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 col-md-offset-3">
+
+            <!-- success message -->
+            <div th:if="${param.success}">
+                <div class="alert alert-info">Успешно! Ваша учетная запись станет актуальной после подтверждения администратором сервиса.</div>                    
+            </div>
+
+            <div th:if="${param.email_invalid}">
+                <div class="alert alert-danger">Ваш  адрес электронной почты уже зарегистрирован в системе. </div>                    
+            </div>
+
+            <h2>Регистрация</h2>
+
+            <form th:action="@{/registration}" method="post"
+                  th:object="${user}">
+                <div class="form-group">
+                    <label class="control-label" for="firstName">
+                        Имя </label>
+                    <input id="firstName" class="form-control"
+                           th:field="*{firstName}" required
+                           autofocus="autofocus" />
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label" for="lastName">
+                        Фамилия </label> <input id="lastName"
+                                                  class="form-control" th:field="*{lastName}"
+                                                  required autofocus="autofocus" />
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label" for="email"> Email
+                    </label> <input id="email" class="form-control"
+                                    th:field="*{email}" required autofocus="autofocus"
+                />
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label" for="password">
+                        Пароль </label> <input id="password"
+                                                 class="form-control" type="password"
+                                                 th:field="*{password}" required
+                                                 autofocus="autofocus" />
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Регистрация</button>                        
+                    <span>Вы уже зарегистрированы? <a href="/" th:href="@{/login}">Авторизация</a></span>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

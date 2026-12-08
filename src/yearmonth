@@ -1,0 +1,18 @@
+import java.time.LocalDate;
+import java.time.YearMonth;
+
+public class Main {
+    public static void main(String[] args) {
+        // Получаем текущую дату
+        LocalDate currentDate = LocalDate.now();
+        
+        // Конвертируем в YearMonth
+        YearMonth yearMonth = YearMonth.from(currentDate);
+        
+        // Выводим результат
+        System.out.println("Текущий год и месяц: " + yearMonth);
+    }
+}
+
+
+

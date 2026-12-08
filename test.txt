@@ -1,0 +1,4 @@
+root         684  0.0 15.0 6886932 1225388 ?     Ssl  Oct31   7:21 /bin/java -Xms128m -Xms256m -jar booktols.jar
+root         696  0.0  5.6 6884736 456208 ?      Ssl  Oct31   6:34 /bin/java -Xms128m -Xms256m -jar pfdocs.jar
+root         707  0.0  5.9 6886388 479608 ?      Ssl  Oct31   6:44 /bin/java -Xms128m -Xms256m -jar tabel.jar
+pfix       81491  0.0  0.0   6480  2388 pts/0    S+   15:41   0:00 grep --color=auto java

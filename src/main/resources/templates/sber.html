@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>sber</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/solid.js" ></script>
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/fontawesome.js"></script>    
+
+</head>
+
+<body>
+
+    <div class="wrapper">
+    
+         <nav id="sidebar">
+            <div class="sidebar-header">
+    			<a class="navbar-brand" href="/">
+    			    <img src="/img/logo.jpg"  width="220" height="40">
+    			</a>
+    	   </div>
+    	   <div th:replace="~{index ::html-sidebar}"></div>
+        </nav>
+        
+        <!-- Page Content Holder -->
+         <div id="content">    
+         <div class="container-fluid" style="background-color: white; ">
+         	<div class="row" id="topic" style="min-height: 10vh; background-color: #d4d6d8;">
+         		<div class="col-0.5" >
+         			<div class="container-fluid" style="text-align: left; margin-top: 20px;">
+         				<button type="button" id="sidebarCollapse" class="navbar-btn">
+         					<span></span>
+         					<span></span>
+         					<span></span>
+         				</button>	
+         			</div>	
+         		</div>
+         		<div class="col">
+         			<div class="container-fluid" style="margin-top: 20px;">
+         				<div class="row">
+         				<div class="col-4" align="center">
+         				  	<span style="font-size: 20px;">Загрузка банковских трансферов</span>
+         				</div>
+         				<form action="/sber/upload" method="post" enctype="multipart/form-data" accept=".xls, .xlsx">
+         					<div class="row">	
+         						<div class="col-auto">
+         							<input type="file" name="file" class="form-control" id="fileInput" accept = ".xls, .xlsx" required="required">
+         						</div>
+         						<div class="col-auto">
+         							<button type="submit" class="btn btn-primary">загрузить</button>
+         						</div>
+         						</div>  
+         				</form>
+         				<form action="/sber/period">
+         					<div class="row">
+         					<div class="col-1">         						
+         					</div>	
+         					<div class="col-auto">
+         						<input type="month" name="cmonth" th:value="${month}"/>
+         					</div>
+         					<div class="col-0.5">
+         						<button type="submit" class="btn btn-primary">OK</button>
+         					</div>
+         					</div> 
+         				</form>         				
+         				</div>       						
+         				</div>
+         			</div>         			
+         			<div class="col-1" style="padding-top: 20px">
+         				<a href="/sber/extract">
+         					<img width="35" height="35" src="img/printer.svg">
+         				</a>
+         			</div>
+         		</div>
+         	</div>
+         	
+         	<div class="container-fluid" id="content">
+         		
+         			<div class="col">
+         				<div>
+         					<div></div>
+         				</div>
+         			</div>
+         		
+         		<div class="container-fluid" id="data-container">
+         		<div class="row" style="background-color: #e6f7fb;">
+         			<div class="col" id="table-div" style="height: 85vh; overflow: auto">
+         				<table id="doc-table" cellpadding="10px" class="table-striped" >
+         					<thead>
+         						<tr style="position: sticky; top:0; z-index: 1;background-color:  #f1f1f1">
+         							
+         							<th>Строка</th>
+         							<th>Сумма перевода</th>
+         							<th>Сумма принятая</th>
+         							<th>ООО ЦП</th>
+         							<th>Сбертройка</th>
+         							<th>РЦ сбербанка</th>
+         							<th>БЭ сбербанка</th>
+         							<th>Итого</th>
+         							<th>Возмещение</th>
+         						</tr>
+         					</thead>
+         					<tbody class="limited-height">
+         					   						
+         						<tr th:each="sbt:${sbturn}">         							
+         							<td th:text="${sbt.compid.fullname}"></td>
+         							<td th:text="${#numbers.formatCurrency(sbt.morder)}"></td>
+         							<td th:text="${#numbers.formatCurrency(sbt.transfer)}"></td>
+         							<td th:text="${#numbers.formatCurrency(sbt.cprent)}"></td>
+         							<td th:text="${#numbers.formatCurrency(sbt.sberrent)}"></td>
+         							<td th:text="${#numbers.formatCurrency(sbt.rcrent)}"></td>
+         							<td th:text="${#numbers.formatCurrency(sbt.acquirent)}"></td>
+         							<td th:text="${#numbers.formatCurrency(sbt.total)}"></td>
+         							<td th:text="${#numbers.formatCurrency(sbt.compens)}"></td>
+         						</tr>
+         					</tbody>
+         					<tfoot style="position: sticky; bottom:0; background-color:  #f1f1f1;">	         						        							         						
+         						<tr style="font-weight: bold;">
+         							<td>Итого:</td>
+         							<td th:text="${#numbers.formatCurrency(totals.morder)}"></td>
+         							<td th:text="${#numbers.formatCurrency(totals.transfer)}"></td>
+         							<td  th:text="${#numbers.formatCurrency(totals.cprent)}"></td>
+         							<td  th:text="${#numbers.formatCurrency(totals.sberrent)}"></td>
+         							<td  th:text="${#numbers.formatCurrency(totals.rcrent)}"></td>
+         							<td  th:text="${#numbers.formatCurrency(totals.acquirent)}"></td>
+         							<td  th:text="${#numbers.formatCurrency(totals.total)}"></td>
+         							<td  th:text="${#numbers.formatCurrency(totals.compens)}"></td>
+         						</tr>         						        							
+         					</tfoot>	
+         				</table>
+         			</div>
+         		</div>
+         		</div>
+         		</div>         	
+         	</div>
+
+		</div>      
+
+        
+
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js" ></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/js/bootstrap.min.js" ></script>
+   
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#sidebarCollapse').on('click', function () {
+                $('#sidebar').toggleClass('active');
+                $(this).toggleClass('active');
+            });
+        });
+    </script>
+</body>
+
+</html>

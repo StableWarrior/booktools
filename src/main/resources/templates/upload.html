@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>д50</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/solid.js" ></script>
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/fontawesome.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js" ></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/js/bootstrap.min.js" ></script>        
+	<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+</head>
+<body>
+	<div class="wrapper">
+		<nav class="" id="sidebar">
+			<div class="sidebar-header">
+    			<a class="navbar-brand" href="/">
+    			    <img src="/img/logo.jpg"  width="220" height="40">
+    			</a>
+    			<div th:replace="~{index :: html-sidebar}"></div> 			
+			</div>
+		</nav>
+		
+		<div id="content">
+			<div class="container-fluid">
+				<div class="row" id="topic" style="min-height: 10vh; background-color: #d4d6d8;">
+					<div class="col-0.5">
+						<div class="container-fluid" style="text-align: left; margin-top: 20px;">
+							<button type="button" id="sidebarCollapse" class="navbar-btn">
+								<span></span>
+								<span></span>
+								<span></span>
+							</button>
+						</div>
+					</div>
+					<div class="col">
+						<div class="container-fluid" style="margin-top: 20px">
+							<div class="row">
+         						<div class="col-4" align="center">
+         				  			<span style="font-size: 20px;">Загрузка отчета Д50</span>
+         						</div>							
+								<form action="/upfile" method="post" enctype="multipart/form-data">
+									<div class="row">
+										<div class="col-auto">
+											<input type="file" name="file" class="form-control" accept=".xls, .xlsx" required="required"/>
+										</div>
+										<div class="col-auto">
+											<button type="submit" class="btn btn-primary">Загрузить</button>
+										</div>
+									</div>
+								</form>
+								<div class="col-1"></div>
+
+							</div>
+						</div>
+					</div>
+					<div class="col-1" style="padding-top: 20px">
+         				<a href="#" id="ofd-print">
+         					<img width="35" height="35" src="img/printer.svg">
+         				</a>
+         			</div>										
+				</div>
+			</div>
+			<div class="container-fluid"  style="height: 90vh; background-color: #faf9e6; overflow: auto;">
+				<div class="row">
+					<div class="col" align="center" >
+						<table id="reports" class="table-striped" cellpadding="10px" style="width: 80vw;">
+							<thead>
+								<tr style="position: sticky; top:0; z-index: 1;background-color:  #f1f1f1">
+									<th>#</th>
+									<th>период</th>
+									<th>дата загрузки</th>
+									<th>данные за период</th>
+									<th>просмотр</th>
+									<th>банковская карта.</th>
+									<th>карта тройка</th>
+									<th>траспорт.карта</th>
+									<th>удаление</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="doc : ${docs}">
+									<td th:text="${doc.id}"></td>
+									<td th:text="${doc.period}"></td>
+									<td th:text="${#dates.format(doc.docdate, 'dd.MM.yyyy')}"></td>
+									<!-- <td th:text="${#dates.format(doc.docdate, 'hh.mm')}"></td> -->
+									<td th:text="${doc.descr}"></td>
+									<td>
+										<a th:href="@{/dcontent(docid=${doc.id})}" ><img src="/img/eye.svg"></a>
+									</td>
+									<td style="text-align: center;">
+										<a th:href="@{/reports(docid=${doc.id})}" style="padding-right: 20px"><img src="/img/list-columns.svg" id="bt-reports"></a>
+										<a th:href="@{/reports(docid=${doc.id})}" ><img src="/img/arrow-left-circle.svg" id="bt-reports"></a>
+									</td>
+									<td style="text-align: center;">
+										<a th:href="@{/reports(docid=${doc.id})}" style="padding-right: 20px"><img src="/img/list-columns.svg" id="bt-reports"></a>
+										<a th:href="@{/reports(docid=${doc.id})}" ><img src="/img/arrow-left-circle.svg" id="bt-reports"></a>
+									</td>
+									<td style="text-align: center;">
+										<a th:href="@{/reports(docid=${doc.id})}" style="padding-right: 20px"><img src="/img/list-columns.svg" id="bt-reports"></a>
+										<a th:href="@{/reports(docid=${doc.id})}" ><img src="/img/arrow-left-circle.svg" id="bt-reports"></a>
+									</td>
+									<td>
+										<a th:href="@{/deldoc(docid=${doc.id})}" ><img src="/img/delete_16.svg"></a>
+									</td>
+									
+								</tr>
+							</tbody>													
+						</table>
+					</div>				
+				</div>
+			</div>
+		</div>		
+	</div>
+<script type="text/javascript">
+
+$(document).ready(function () {
+    $('#sidebarCollapse').on('click', function () {
+        $('#sidebar').toggleClass('active');
+        $(this).toggleClass('active');
+    });
+});
+
+</script>
+</body>
+</html>

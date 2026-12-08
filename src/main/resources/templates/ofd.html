@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>офд</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/solid.js" ></script>
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/fontawesome.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js" ></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/js/bootstrap.min.js" ></script>        
+	<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+	
+</head>
+<body>
+	<div class="wrapper">
+		<nav class="" id="sidebar">
+			<div class="sidebar-header">
+    			<a class="navbar-brand" href="/">
+    			    <img src="/img/logo.jpg"  width="220" height="40">
+    			</a>
+    			<div th:replace="~{index :: html-sidebar}"></div> 			
+			</div>
+		</nav>
+		
+		<div id="content">
+			<div class="container-fluid">
+				<div class="row" id="topic" style="min-height: 10vh; background-color: #d4d6d8;">
+					<div class="col-0.5">
+						<div class="container-fluid" style="text-align: left; margin-top: 20px;">
+							<button type="button" id="sidebarCollapse" class="navbar-btn">
+								<span></span>
+								<span></span>
+								<span></span>
+							</button>
+						</div>
+					</div>
+					<div class="col">
+						<div class="container-fluid" style="margin-top: 20px">
+							<div class="row">
+								<form action="/ofd/upofd" method="post" enctype="multipart/form-data">
+									<div class="row">
+										<div class="col-auto">
+											<input type="file" name="file" class="form-control" accept=".xls, .xlsx" required="required"/>
+										</div>
+										<div class="col-auto">
+											<button type="submit" class="btn btn-primary">Загрузить</button>
+										</div>
+									</div>
+								</form>
+								<div class="col-1" align="center" >
+									<span th:text="${period}"></span>
+								</div>
+								
+								<div class="col-5">
+									<form action="/ofd/from-api">
+										<div class="row" align="center">
+											<div class="col-3">
+												<input type="date" name="from" required="required" >
+											</div>
+											<div class="col-3">
+												<input type="date" name="to">
+											</div>
+											<div class="col-0.5">
+												<input type="submit" class="btn btn-primary" value="офд" disabled="disabled">
+											</div>
+										</div>
+									</form>
+								</div>
+								 
+								<div class="col-2" align="right">
+								<form action= "/ofd/ecototal"> 
+									<div class="row" align="right">
+										<div class="col-auto">
+											<input type="month" name="month" th:value="${month}" required="required" />
+										</div>
+										<div class="col-0.5">
+											<button type="submit" class="btn btn-primary">OK</button>
+										</div>
+									</div>
+								</form>
+								</div>							
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="container-fluid">
+				<div class="row" style="background-color: #e6f7fb;">
+					<div class="col-7.5" style="background-color:#faf9e6;">
+						<div class="container-fluid" align="center" style="height:95vh; overflow: auto;">
+						<table id="days" cellpadding="10px" class="table-striped" style="width: 50vw">
+							<thead>
+								<tr style="position: sticky; top:0; z-index: 1;background-color:  #f1f1f1">
+									<th>Дата</th>
+									<th>Ферма</th>
+									<th>Скачать</th>
+									<th>Удалить</th>
+									<th>Астрал</th>
+									<th>Скачать</th>
+									<th>Удалить</th>
+									<th>
+									<a href="#" id="dayToExcel">
+         								<img width="25" height="25" src="img/printer.svg">
+         							</a>	
+									</th>									
+								</tr>
+							</thead>
+							<tbody class="limited-height">
+							<tr th:each="dat:${dates}">
+									<td th:text="${dat.strdate}"></td>
+									<td th:text="${dat.ofd}"></td>
+									<td>
+										<a th:href="@{/ofd/downofd(name='for_1c_ferm_ofd.xlsx', var='0',tdate=${dat.tdate})}" style="background-color:yellow;">->1c</a>
+									</td>
+									<td>
+										<a th:href="@{/ofd/delday(dayid=${dat.id},tdate=${dat.tdate}, var=1)}"><img src="/img/delete_16.svg"></a>
+									</td>									
+									<td th:text="${dat.astral}"></td>
+									<td>
+										<a th:href="@{/ofd/downofd(name='for_1c_astral_ofd.xlsx', var='1',tdate=${dat.tdate})}" style="background-color:yellow;">->1c</a>
+									</td>
+									<td>
+										<a th:href="@{/ofd/delday(dayid=${dat.id},tdate=${dat.tdate}, var=2)}"><img src="/img/delete_16.svg"></a>
+									</td>
+							</tr>
+							</tbody>
+							<tfoot style="background-color: #faf9e6; position: sticky; bottom: 0;">
+							<tr>
+								<td>ферма</td>
+								<td th:text="${#numbers.formatCurrency(mod.sum1)}" style="font-weight: bold;"></td>
+								<td></td>								
+								<td>астрал</td>
+								<td  th:text="${#numbers.formatCurrency(mod.sum2)}" style="font-weight: bold;"></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td></td>
+								<td></td>
+								<td></td>								
+								<td style="font-weight: bold;">ВСЕГО:</td>
+								<td  th:text="${#numbers.formatCurrency(mod.sum3)}" style="font-weight: bold;"></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>																
+							</tfoot>						
+						</table>
+						</div>
+					</div>
+					<div class="col" align="center">
+						<table id="totals" cellpadding="12px" class="table-striped">
+						<thead>
+						 <tr>
+							<th>Период</th>
+							<th>Наименование</th>
+							<th>выручка</th>
+							<th>по банку</th>
+							<th>
+         						<a href="#" id="toExcel">
+         							<img width="25" height="25" src="img/printer.svg">
+         						</a>
+							</th>
+							<!-- <th><a href="/ofd/print-report">в файл</a></th> -->
+						 </tr>	
+						</thead>
+						<tbody>
+						  <tr th:each="total:${totals1}">
+							<td th:text="${total.strdate}"></td>
+							<td th:text="${total.descr}"></td>
+							<td th:text="${total.total}"></td>
+							<td th:text="${total.total}"></td>
+						 </tr>
+						 <tr >
+						 	<td></td>
+						 	<td>ИТОГО:</td>
+						 	<td></td>
+						 	<td th:text="${#numbers.formatCurrency(modt.sum1)}" style="font-weight: bold;"></td>
+						 </tr>
+						  <tr th:each="total:${totals2}">
+							<td th:text="${total.strdate}"></td>
+							<td th:text="${total.descr}"></td>
+							<td th:text="${total.total}"></td>
+							<td th:text="${total.total}"></td>
+						 </tr>
+						 <tr>
+						 	<td></td>
+						 	<td>ИТОГО:</td>
+						 	<td></td>
+						 	<td th:text="${#numbers.formatCurrency(modt.sum2)}" style="font-weight: bold;"></td>
+						 </tr>
+						 <tr>
+						 	<td></td>
+						 	<td style="font-weight: bold;">ВСЕГО:</td>
+						 	<td></td>
+						 	<td th:text="${#numbers.formatCurrency(modt.sum3)}" style="font-weight: bold;"></td>
+						 </tr>						 		
+						</tbody>
+						</table>
+					 	</div>								
+				</div>
+			</div>
+		</div>		
+	</div>
+<script type="text/javascript">
+
+$(document).ready(function () {
+    $('#sidebarCollapse').on('click', function () {
+        $('#sidebar').toggleClass('active');
+        $(this).toggleClass('active');
+    });
+    
+    $('#toExcel').click(function(){
+    	var table = document.getElementById('totals');
+    	var wb = XLSX.utils.table_to_book(table, {sheet: "лист1"});
+    	XLSX.writeFile(wb, "Свод_за_месяц.xlsx");
+    })
+    
+    $('#dayToExcel').click(function(){
+    	var table=document.getElementById('days');
+    	var wb=XLSX.utils.table_to_book(table, {sheet: "лист1"});
+    	XLSX.writeFile(wb, "ежедневный_отчет.xlsx");
+    })
+    
+});
+
+</script>
+</body>
+</html>

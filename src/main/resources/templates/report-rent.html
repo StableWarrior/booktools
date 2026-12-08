@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+<title>выручка</title>
+
+<link rel="stylesheet"
+	href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
+<link rel="stylesheet" href="css/style.css">
+
+
+</head>
+<body>
+	<div class="wrapper">
+		<nav class="" id="sidebar">
+			<div class="sidebar-header">
+				<a class="navbar-brand" href="/"> <img src="/img/logo.jpg"
+					width="220" height="40">
+				</a>
+				<div th:replace="~{index ::html-sidebar}"></div>
+			</div>
+		</nav>
+
+		<div id="content">
+			<div class="container-fluid">
+				<div class="row" id="topic"
+					style="min-height: 10vh; background-color: #d4d6d8;">
+					<div class="col-0.5">
+						<div class="container-fluid"
+							style="text-align: left; margin-top: 20px;">
+							<button type="button" id="sidebarCollapse" class="navbar-btn">
+								<span></span> <span></span> <span></span>
+							</button>
+						</div>
+					</div>
+					<div class="col-1"></div>
+					<div class="col-6" align="center" style="padding-top: 20px">
+						<form action="/rent-period">
+							<div class="row">
+								<div class="col-auto">
+									<span>за период:</span>
+								</div>
+								<div class="col-auto">
+									<input type="month" name="from" class="form-control"
+										required="required">
+								</div>
+								<div class="col-auto">
+									<input type="month" name="to" class="form-control">
+								</div>
+								<div class="col-auto">
+									<input type="submit" value="OK" class="btn btn-primary">
+								</div>
+							</div>
+						</form>						
+					</div>
+					
+					<div class="col-3" style="padding-top: 20px;">
+						<input type="text" id="search" placeholder="поиск...">
+					</div>
+					<div class="col-1" align="left" style="padding-top: 20px">						
+						<!-- <input type="button" value="D" class="btn btn-primary"> -->
+						<a href="/rent-chart"> <img width="25" height="25" src="img/bar-chart.svg"></a>
+					</div>
+					
+					<div class="col-0.5" align="right" style="padding-top: 20px">
+						<a href="#" id="toExcel"> <img width="25" height="25"
+							src="img/printer.svg">
+						</a>
+					</div>
+				</div>
+			</div>
+			<div class="container-fluid">
+				<div class="row"
+					style="background-color: #e6f7fb; height: 90vh; overflow: auto; overflow-y: auto">
+					<div class="col-12" style="background-color: #faf9e6;">
+						<div class="container-fluid">
+							<table id="doc-table" class="table-striped" cellpadding="10px">
+								<thead>
+									<tr
+										style="position: sticky; top: 0; z-index: 1; background-color: #f1f1f1">
+										<th>Перевозчик</th>
+										<th>id</th>
+										<th id="mn" th:each="mt:${months}" th:text="${mt}"></th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="cr:${carriers}">
+										<td th:text="${cr.fullname}"></td>
+										<td th:text="${cr.id}"></td>
+										<td th:each="mt:${months}">
+											<!-- Вложенный цикл по rent с условием поиска --> <span
+											th:each="rnt:${rent}"
+											th:if="${rnt.carrier.id == cr.id and rnt.month == mt and rnt.cprent!=null}"
+											th:text="${#numbers.formatDecimal(rnt.cprent, 0, 2, 'POINT')}">
+										</span>
+
+										</td>
+									</tr>
+								</tbody>
+								<tfoot
+									style="background-color: #f1f1f1; position: sticky; bottom: 0;">
+									<tr>
+										<td>Итого:</td>
+										<td></td>
+										<th th:each="pt:${ptotals}" th:text="${pt.total}"></th>
+									</tr>
+								</tfoot>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script defer
+		src="https://use.fontawesome.com/releases/v5.0.13/js/solid.js"></script>
+	<script defer
+		src="https://use.fontawesome.com/releases/v5.0.13/js/fontawesome.js"></script>
+	<script
+		src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+	<script
+		src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js"></script>
+	<script
+		src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/js/bootstrap.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+	<script type="text/javascript">
+		$(document).ready(function() {
+			$('#sidebarCollapse').on('click', function() {
+				$('#sidebar').toggleClass('active');
+				$(this).toggleClass('active');
+			});
+
+			$('#toExcel').click(function() {
+				$('table td').each(function() {
+					if ($(this).text().trim() === '') {
+						$(this).text('0');
+					} 
+				});
+				
+				var table = document.getElementById('doc-table');
+				var wb = XLSX.utils.table_to_book(table, {sheet: "лист1"});
+				XLSX.writeFile(wb, "Свод_по_месяцам.xlsx");
+			});
+			
+		    $('#search').on('keyup', function(){    	
+		    	var value=$(this).val().toLowerCase();		    	
+		    	$('#doc-table tr').filter(function(){
+		    		$(this).toggle($(this).text().toLowerCase().indexOf(value)>-1)
+		    	});
+		    });
+			
+		});
+	</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>comp-debug</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/solid.js" ></script>
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/fontawesome.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js" ></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/js/bootstrap.min.js" ></script>        
+	<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+</head>
+<body>
+	<div class="wrapper">
+		<nav class="" id="sidebar">
+			<div class="sidebar-header">
+    			<a class="navbar-brand" href="/">
+    			    <img src="/img/logo.jpg"  width="220" height="40">
+    			</a>
+    			<div th:replace="~{index ::html-sidebar}"></div> 			
+			</div>
+		</nav>
+		
+		<div id="content">
+			<div class="container-fluid">
+				<div class="row" id="topic" style="min-height: 10vh; background-color: #d4d6d8;">
+					<div class="col-0.5">
+						<div class="container-fluid" style="text-align: left; margin-top: 20px;">
+							<button type="button" id="sidebarCollapse" class="navbar-btn">
+								<span></span>
+								<span></span>
+								<span></span>
+							</button>
+						</div>
+					</div>
+						<div class="col-4" align="left">
+							<div class="container-fluid"  style="padding-top: 20px">
+								<input type="text" id="lfind" placeholder="поиск...">
+							</div>					
+						</div>
+						<div class="col-1" align="right" style="padding-top: 20px">
+							<!--  <button type="button" class="btn btn-primary">OK</button>
+							<a href="#" class="btn btn-primary">Сохранить</a>-->
+						</div>
+						<div class="col-4" align="right" style="padding-top: 20px">
+							<input type="text" id="nfind" placeholder="поиск...">
+						</div>
+						  
+						<div class="col-1" style="padding-top: 20px">
+							<a href="/test/debug-comp" class="btn btn-primary">Исправить</a> 
+						</div>
+												
+				</div>
+			</div>
+			<div class="container-fluid">			
+				<div class="row" style="background-color: #f1f2fb; height: 90vh;">
+					<div class="col-6" style="background-color: white;">
+						<div class="container-fluid" align="center" style="height: 90vh; overflow: auto;">
+						<form action="" id="left_table">
+						<font size="2">
+							<table class="table-striped">
+								<thead>
+									<tr style="position: sticky; top:0; z-index: 1; background-color: #f1f1f1">
+										<th>#</th>
+										<th>наим.полн.</th>										
+										<th>инн/кпп</th>
+										<th>наим.крат.</th>
+										<!-- <th>р/с</th> -->
+										<th style="padding-left: 10px">В</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="comp : ${lcomps}">
+										<td th:text="${comp.id}"></td>
+										<td th:text="${comp.fullname}"></td>
+										<!-- <td th:text="${comp.inn}"></td> -->
+										<td th:text="${comp.shortname}"></td>										
+										<td>
+											<a th:href="@{/comp-edit(compId=${comp.id})}">
+											<img src="/img/pencil.svg"></a>
+										</td>										
+										<td style="padding-left: 10px"><input type="checkbox" th:checked="${comp.logb}"></td>
+									</tr>
+								</tbody>
+							</table>
+							</font>
+						</form>
+						</div>					
+					</div>
+					<div class="col">
+						<div class="container-fluid" align="center" style="height: 90vh; overflow: auto;">
+						<form action="" id="right_table">
+						<font size="2">
+							<table class="table-striped">
+								<thead>
+									<tr style="position: sticky; top:0; z-index: 1;background-color:  #f1f1f1">
+										<th>наим.полн.</th>
+										<th>наим.крат.</th>
+										<th>#</th>
+										<th style="padding-left: 20px">#</th>
+										<th>В</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="comp : ${ncomps}">										
+										<td th:text="${comp.fullname}"></td>
+										<td th:text="${comp.shortname}"></td>
+										<!-- <td th:text="${comp.inn}"></td> -->
+										<td th:text="${comp.changid}"></td>
+										<td>
+											<a th:href="@{/comp-edit(compId=${comp.id})}">
+											<img src="/img/pencil.svg"></a>
+										</td>									
+										<td><input type="checkbox" th:checked="${comp.logb}" style="padding-left: 10px"></td>
+										<td>
+											<a th:href="@{/comp-delet(compId=${comp.id}, var=1)}">
+												<img src="img/delete_16.svg">
+											</a>
+										</td>										
+									</tr>
+								</tbody>
+							</table>
+							</font>
+						</form>						
+						</div>
+					</div>
+				</div>
+				
+			</div>
+		</div>
+	</div>
+		
+<script type="text/javascript">
+
+$(document).ready(function () {
+	
+    $('#sidebarCollapse').on('click', function () {
+        $('#sidebar').toggleClass('active');
+        $(this).toggleClass('active');
+    });
+    
+    $('#lfind').on('keyup',function(){
+    	var value = $(this).val().toLowerCase();
+    	$('tbody tr').filter(function(){
+    		$(this).toggle($(this).text().toLowerCase().indexOf(value)>-1)
+    	});
+    });
+    
+    $('#nfind').on('keyup',function(){
+    	var value = $(this).val().toLowerCase();
+    	$('tbody tr').filter(function(){
+    		$(this).toggle($(this).text().toLowerCase().indexOf(value)>-1)
+    	});
+    });    
+});
+
+</script>
+</body>
+</html>

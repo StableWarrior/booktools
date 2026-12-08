@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>Расчеты с контрагентами</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/solid.js" ></script>
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/fontawesome.js"></script>
+    
+
+</head>
+
+<body>
+
+    <div class="wrapper">
+        
+        <nav id="sidebar">
+            <div class="sidebar-header">
+    			<a class="navbar-brand" href="/">
+    			    <img src="/img/logo.jpg"  width="220" height="40">
+    			</a>
+    	   </div>
+    	   <div th:replace="~{index ::html-sidebar}"></div>
+
+        </nav>
+ 		
+        <!-- Page Content Holder -->
+        <div id="content">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                <div class="container-fluid">
+
+                    <button type="button" id="sidebarCollapse" class="navbar-btn">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent"> 
+                    	<p style="margin-left: 50px;">Расчеты с контрагентами</p>
+                    </div>
+                    
+                    <button class="btn btn-dark d-inline-block d-lg-none ml-auto" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <i class="fas fa-align-justify"></i>
+                    </button>
+                    <!-- 
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent"> 
+                    </div>
+                     -->
+                     <div class="container">
+						<input id="search-text" onkeyup="tableSearch()" type="text" class="form-control-sm" placeholder="Поиск...">                     
+                     </div>
+                </div>
+            </nav>
+             	<div class="container-fluid">
+					<div class="row">
+						<div class="col-md-auto">
+							
+							
+		<table class="table table-striped" id="rent-table">
+			<thead>
+				<tr>
+					<th>#</th>					
+					<th>период</th>
+					<th>контрагент</th>					
+					<th>касса количество</th>
+					<th>касса сумма</th>					
+					<th>касса_ЦП</th>
+					<th>банк количество</th>
+					<th>банк сумма</th>					
+					<th>банк_ЦП</th>
+
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="rent : ${rents}">
+					<td th:text="${rent.id}"></td>					
+					<td th:text="${rent.month}"></td>
+					<td th:text="${rent.carrier}"></td>
+					<td th:text="${rent.cash_count}"></td>
+					<td th:text="${rent.cash_sum}"></td>
+					<td th:text="${rent.cash_cprent}"></td>
+					<td th:text="${rent.bank_count}"></td>
+					<td th:text="${rent.bank_summ}"></td>
+					<td th:text="${rent.bank_cprent}"></td>
+					<td>
+						<a th:href="@{/incdoc(rentid=${rent.id})}" class="btn btn-outline-dark">
+							<i class="fa fa-print fa-fw"></i>
+						</a>
+					
+					</td>
+				</tr>
+			</tbody>
+		</table>	
+							</div>
+						</div>
+					</div>
+				</div>
+        </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js" ></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/js/bootstrap.min.js" ></script>
+   
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#sidebarCollapse').on('click', function () {
+                $('#sidebar').toggleClass('active');
+                $(this).toggleClass('active');
+            });
+        });
+        
+		function tableSearch() {
+			var phrase = document.getElementById('search-text');
+			var table = document.getElementById('rent-table');
+			var regPhrase = new RegExp(phrase.value, 'i');
+			var flag = false;
+			for (var i = 0; i < table.rows.length; i++) {
+				flag = false;
+				for (var j = table.rows[i].cells.length - 1; j >= 0; j--) {
+					flag = regPhrase.test(table.rows[i].cells[j].innerHTML);
+					if (flag)
+						break;
+				}
+				if (flag) {
+					table.rows[i].style.display = "";
+				} else {
+					table.rows[i].style.display = "none";
+				}
+			}
+		}        
+    </script>
+</body>
+
+</html>

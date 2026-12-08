@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>_empty</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/solid.js" ></script>
+    <script defer src="https://use.fontawesome.com/releases/v5.0.13/js/fontawesome.js"></script>    
+
+</head>
+
+<body>
+
+    <div class="wrapper">
+        
+        <nav id="sidebar">
+            <div class="sidebar-header">
+    			<a class="navbar-brand" href="/">
+    			    <img src="/img/logo.jpg"  width="220" height="40">
+    			</a>
+    	   </div>
+    	   <div th:replace="~{index ::html-sidebar}"></div>
+
+        </nav>
+ 		
+        <!-- Page Content Holder -->
+        <div id="content">
+        
+            <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="navbar-btn">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <div class="col" style="background-color: #e1e5ed; min-height: 100px; text-align: center; padding-top: 20px">
+                    	<span th:text="${period}"></span>
+                    </div>                    
+                    <div class="col" style="background-color: #e1e5ed; min-height: 100px;">
+                    	<form method="POST" action="/ofd/upofd" enctype="multipart/form-data">
+                    		<div class="col" style=" margin-top: 10px">
+                    			<input type="file" name="file" class="form-control" onchange = "this.style.color = 'black';" accept = ".xls, .xlsx" required="required"/>
+                    			<button type="submit" class="btn btn-primary">Загрузить</button>
+                    		</div>
+                    	</form>	
+                    </div>
+                    <div class="col" style="background-color: #e1e5ed; min-height: 100px">
+                    
+                <div class="container-fluid">
+                	<div class="row">
+                		<div class="col" style="margin-top: 15px;">
+                		<form action="/ofd/ecototal">
+                			<input type="month" style="margin: 10px" name="month" id="month" placeholder="выберите месяц">
+                			<input type="submit" value="ОК" name="sbutton" id="sbutton">
+                		</form>	
+                		</div>
+                	</div>
+                </div>
+                                    
+                    </div>                    
+                    
+                </div>
+            </nav>
+            
+             	<div class="container-fluid">
+					<div class="row" style="height: 80vh;">
+						<div class="col-7" style="background-color:#e1e5ed;">
+						
+					<div class="container-fluid" align="center" style="height:70vh; overflow: auto;">	
+					<table id="doc-table" cellpadding="20px">
+						<thead>
+						<tr>
+							<th>Дата</th>
+							<th>Ферма</th>
+							<th>Скачать</th>
+							<th>Астрал</th>
+							<th>Скачать</th>
+							<th>Удалить</th>
+						</tr>						
+						</thead>
+						<tbody>
+							<tr th:each="dat:${dates}">
+								<td th:text="${dat.strdate}"></td>
+								<td th:text="${#numbers.formatCurrency(dat.ofd)}"></td>
+								<td>
+									<a th:href="@{/ofd/downofd(name='for_1c_ferm_ofd.xlsx', var='0',tdate=${dat.tdate})}" style="background-color:yellow;">->1c</a>
+								</td>
+								<td th:text="${#numbers.formatCurrency(dat.astral)}"></td>
+								<td>
+									<a th:href="@{/ofd/downofd(name='for_1c_astral_ofd.xlsx', var='1',tdate=${dat.tdate})}" style="background-color:yellow;">->1c</a>
+								</td>
+								<td>
+									<a th:href="@{/ofd/delday(dayid=${dat.id},tdate=${dat.tdate})}"><img src="/img/delete_16.svg"></a>
+								</td>
+							</tr>						
+						</tbody>
+					</table>
+					</div>
+					<div class="row" style="height: 20vh; background-color: #f3f5e4; color: #0d0d0c; font-size: 20px;						 
+						text-align: left; padding-top: 10px;">
+						<div class="col">						
+						<!-- <span th:text = "${daytotal}"></span>  -->
+						
+						&ensp;&ensp;Итого:&ensp;&ensp; Ферма: <span th:text="${#numbers.formatCurrency(mod.sum1)}"></span> &ensp;&ensp; Астрал: <span th:text="${#numbers.formatCurrency(mod.sum2)}"></span> &ensp;&ensp;Всего: <span th:text="${#numbers.formatCurrency(mod.sum3)}"></span>
+						
+						</div>
+					</div>
+											
+						</div>
+						
+					
+						<div class="col-5" style="background-color:#f3f5e4; text-align: center; ">
+						
+						<table id="doc-table" cellpadding="12px">
+						<thead>
+						 <tr>
+							<th>Период</th>
+							<th>Наименование</th>
+							<th>выручка</th>
+							<th>по банку</th>
+							<th><a href="/ofd/print-report">в файл</a></th>
+						 </tr>	
+						</thead>
+						<tbody>
+						  <tr th:each="total:${totals1}">
+							<td th:text="${total.strdate}"></td>
+							<td th:text="${total.descr}"></td>
+							<td th:text="${#numbers.formatCurrency(total.total)}"></td>
+							<td th:text="${#numbers.formatCurrency(total.total)}"></td>
+						 </tr>	
+						</tbody>
+						</table>
+						<div class="row" style="background-color:#e1e5ed; height: 5vh">
+							<div class="col" style="margin-top: 8px">
+								Итого: <span th:text="${#numbers.formatCurrency(modt.sum1)}"></span>
+								
+							</div>							
+						</div>
+					 	<div class="row" style="background-color:#f3f5e4;">
+					 		<table id="doc-table" cellpadding="8px">
+							<thead>
+						 	<tr>
+							<th>Период</th>
+							<th>Наименование</th>
+							<th>выручка</th>
+							<th>по банку</th>
+						 	</tr>	
+							</thead>					 		
+							<tbody>
+						  	<tr th:each="total:${totals2}">
+							<td th:text="${total.strdate}"></td>
+							<td th:text="${total.descr}"></td>
+							<td th:text="${#numbers.formatCurrency(total.total)}"></td>
+							<td th:text="${#numbers.formatCurrency(total.total)}"></td>
+						 	</tr>	
+							</tbody>					 		
+					 		</table>							
+						</div>
+						<div class="row" style="background-color:#e1e5ed; height: 5vh;">
+							<div class="col" style="margin-top: 8px">
+								Итого: <span th:text="${#numbers.formatCurrency(modt.sum2)}"></span>
+							</div>
+						</div>
+						<div class="row" style="background-color:#f3f5e4; height: 10vh">
+							<div class="col" style="margin-top: 8px">
+								Всего: <span th:text="${#numbers.formatCurrency(modt.sum3)}"></span>
+							</div>							
+						</div>												
+						</div>
+					</div>	
+					</div>
+				</div>        
+       </div>
+        
+
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js" ></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/js/bootstrap.min.js" ></script>
+   
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#sidebarCollapse').on('click', function () {
+                $('#sidebar').toggleClass('active');
+                $(this).toggleClass('active');
+            });
+        });
+    </script>
+</body>
+
+</html>
