@@ -63,7 +63,7 @@ public class GroupDocs {
                 }else if(l.getMerchand().contains("оплата парковки") || l.getMerchand().contains("оплата за парковку")){
                     //Парковки
                     String mf = (l.getMerchfull() != null) ? l.getMerchfull().toLowerCase() : "";
-                    if(mf.contains("по грз") || mf.contains("по талону")){
+                    if(mf.contains("по грз") || mf.contains("по талону") || mf.contains("по утерянному талону")){
                         //Парковки ВТБ (Паркомат ПЗТ)
                         if(mf.contains("ул. уткинская")){
                             col_p = col_p+l.getRevenue();
