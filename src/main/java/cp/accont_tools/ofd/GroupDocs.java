@@ -99,7 +99,7 @@ public class GroupDocs {
                             //Возврат Парковки Сбербанк ЕП
                             col_ai=col_ai+l.getReturnquant();
                             col_aj=col_aj+l.getReturnsum();
-                        }else if(mf.contains("оплата парковки")){
+                        }else if(mf.contains("оплаты парковки") || mf.contains("оплата парковки")){
                             //Возврат ПЗТ Светланская / Уткинская
                             if(mf.contains("ул. светланская")){
                                 col_ae=col_ae+l.getReturnquant();
