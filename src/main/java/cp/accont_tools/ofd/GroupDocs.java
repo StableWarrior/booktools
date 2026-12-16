@@ -87,6 +87,10 @@ public class GroupDocs {
                     if(l.getBank()+l.getCash()!=l.getRevenue()){
                         nohandled.add("Строка №"+l.getRowNum()+" Ошибка: Выручка <> банк + касса "+l.getMerchand());
                     }
+                }else if(l.getMerchand().equals("возврат подписки") || l.getMerchfull().toLowerCase().contains("возврат оплаты за подписку скд")){
+                    //Возврат подписки
+                    col_ac=col_ac+l.getReturnquant();
+                    col_ad=col_ad+l.getReturnsum();
                 }else if("возврат оплаты".equals(l.getMerchand())){
                     //Возвраты
                     String mf = (l.getMerchfull() != null) ? l.getMerchfull().toLowerCase() : "";
@@ -118,10 +122,6 @@ public class GroupDocs {
                     //Подписка
                     col_aa=col_aa+l.getQuantity();
                     col_ab=col_ab+l.getBank();
-                }else if(l.getMerchand().equals("возврат подписки") || l.getMerchand().equals("возврат оплаты за подписку скд")){
-                    //Возврат подписки
-                    col_ac=col_ac+l.getReturnquant();
-                    col_ad=col_ad+l.getReturnsum();
                 }else{
                     nohandled.add("Строка №"+l.getRowNum()+" "+l.getMerchand());
                     //System.out.println("Строка №"+l.getRowNum()+" "+l.getMerchand());
@@ -186,7 +186,7 @@ public class GroupDocs {
             out.setCol_ai(col_ai);
             out.setCol_aj(col_aj);
             
-            col_z=col_f+col_m+col_w+col_ab+col_ad+col_af+col_ah-col_aj-col_y-col_h;
+            col_z=col_f+col_m+col_w+col_ab-col_ad-col_af-col_ah-col_aj-col_y-col_h;
             out.setCol_z(col_z);    
             
             outList.add(out);
